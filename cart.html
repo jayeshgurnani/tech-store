@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Cart</title>
+
+  <style>
+    body{
+      font-family: Arial;
+      background:#f4f6f9;
+      padding:20px;
+    }
+
+    h1{
+      text-align:center;
+    }
+
+    .item{
+      background:white;
+      padding:10px;
+      margin:10px 0;
+      border-radius:8px;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+    }
+
+    button{
+      padding:5px 10px;
+      margin:2px;
+      cursor:pointer;
+      border:none;
+      border-radius:5px;
+    }
+
+    .qty{
+      background:black;
+      color:white;
+    }
+
+    .remove{
+      background:red;
+      color:white;
+    }
+
+    #total{
+      font-size:22px;
+      margin-top:20px;
+      text-align:right;
+    }
+
+    .checkout{
+      text-align:center;
+      margin-top:20px;
+    }
+
+    .checkout button{
+      background:blue;
+      color:white;
+      padding:12px 25px;
+      font-size:16px;
+    }
+
+    /* ➕ ONLY OPTIONAL (NOT REQUIRED) */
+    .continue{
+      text-align:center;
+      margin-top:10px;
+    }
+
+    .continue button{
+      background:green;
+      color:white;
+      padding:12px 25px;
+      font-size:16px;
+    }
+
+  </style>
+</head>
+<body>
+
+<h1>🛒 Your Cart</h1>
+
+<div id="cartItems"></div>
+
+<h2 id="total"></h2>
+
+<!-- ➕ ADD MORE ITEMS BUTTON (ADDED ONLY THIS) -->
+<div class="continue">
+  <button onclick="goHome()">➕ Add More Items</button>
+</div>
+
+<div class="checkout">
+  <button onclick="goToCheckout()">💳 Go to Checkout</button>
+</div>
+
+<script>
+  let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+  let cartItems = document.getElementById("cartItems");
+  let total = document.getElementById("total");
+
+  function renderCart() {
+    cartItems.innerHTML = "";
+    let sum = 0;
+
+    if (cart.length === 0) {
+      cartItems.innerHTML = "<h3>Cart is empty 🛒</h3>";
+      total.innerHTML = "";
+      return;
+    }
+
+    cart.forEach((item, index) => {
+
+      let itemTotal = item.price * item.qty;
+      sum += itemTotal;
+
+      let div = document.createElement("div");
+      div.className = "item";
+
+      div.innerHTML = `
+        <div>
+          <b>${item.name}</b><br>
+          Rs. ${item.price} × ${item.qty} = ${itemTotal}
+        </div>
+
+        <div>
+          <button class="qty" onclick="changeQty(${index}, -1)">-</button>
+          <button class="qty" onclick="changeQty(${index}, 1)">+</button>
+          <button class="remove" onclick="removeItem(${index})">X</button>
+        </div>
+      `;
+
+      cartItems.appendChild(div);
+    });
+
+    total.innerHTML = "Total: Rs. " + sum;
+  }
+
+  function changeQty(index, value) {
+    cart[index].qty += value;
+
+    if (cart[index].qty <= 0) {
+      cart.splice(index, 1);
+    }
+
+    localStorage.setItem("cart", JSON.stringify(cart));
+    renderCart();
+  }
+
+  function removeItem(index) {
+    cart.splice(index, 1);
+    localStorage.setItem("cart", JSON.stringify(cart));
+    renderCart();
+  }
+
+  function goToCheckout() {
+    if (cart.length === 0) {
+      alert("🛒 Your cart is empty!\n\nPlease add items to your cart before checkout.\nThank you 😊");
+    } else {
+      window.location.href = "checkout.html";
+    }
+  }
+
+  // ➕ ONLY NEW FUNCTION ADDED
+  function goHome() {
+    window.location.href = "index.html";
+  }
+
+  renderCart();
+</script>
+
+</body>
+</html>

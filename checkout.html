@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Checkout</title>
+
+<style>
+body{
+    font-family: Arial;
+    background:#f4f4f4;
+    padding:20px;
+}
+
+.container{
+    display:flex;
+    gap:20px;
+    justify-content:center;
+    flex-wrap:wrap;
+}
+
+/* LEFT BOX */
+.box{
+    background:white;
+    padding:20px;
+    width:350px;
+    border-radius:10px;
+}
+
+input, select{
+    width:100%;
+    padding:10px;
+    margin:8px 0;
+}
+
+/* BUTTONS */
+button{
+    width:100%;
+    padding:10px;
+    margin-top:10px;
+    cursor:pointer;
+    border:none;
+    border-radius:5px;
+}
+
+.place{
+    background:green;
+    color:white;
+}
+
+.cartBtn{
+    background:blue;
+    color:white;
+}
+
+/* RIGHT BOX */
+.summary{
+    background:white;
+    padding:20px;
+    width:350px;
+    border-radius:10px;
+}
+
+.item{
+    display:flex;
+    justify-content:space-between;
+    margin:8px 0;
+    border-bottom:1px solid #ddd;
+    padding-bottom:5px;
+}
+
+h2{
+    text-align:center;
+}
+
+#total{
+    font-size:20px;
+    font-weight:bold;
+    text-align:right;
+    margin-top:15px;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<!-- LEFT SIDE -->
+<div class="box">
+
+<h2>Checkout</h2>
+
+<input id="name" placeholder="Your Name">
+<input id="address" placeholder="Address">
+<input id="phone" placeholder="Phone Number">
+
+<select id="payment">
+<option>Cash on Delivery</option>
+<option>Card</option>
+<option>JazzCash</option>
+<option>EasyPaisa</option>
+</select>
+
+<button class="place" onclick="placeOrder()">Place Order</button>
+<button class="cartBtn" onclick="goCart()">🛒 Go to Cart Again</button>
+
+</div>
+
+<!-- RIGHT SIDE -->
+<div class="summary">
+
+<h2>Order Summary</h2>
+
+<div id="list"></div>
+
+<div id="total"></div>
+
+</div>
+
+</div>
+
+<script>
+
+let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+/* SHOW ORDER */
+function renderCart(){
+
+    let list = document.getElementById("list");
+    let totalBox = document.getElementById("total");
+
+    list.innerHTML = "";
+
+    let total = 0;
+
+    if(cart.length === 0){
+        list.innerHTML = "<p>🛒 Cart is empty</p>";
+        totalBox.innerHTML = "";
+        return;
+    }
+
+    cart.forEach(item => {
+
+        let itemTotal = item.price * item.qty;
+        total += itemTotal;
+
+        let div = document.createElement("div");
+        div.className = "item";
+
+        div.innerHTML = `
+            <span>${item.name} x ${item.qty}</span>
+            <span>Rs ${itemTotal}</span>
+        `;
+
+        list.appendChild(div);
+    });
+
+    totalBox.innerHTML = "Total: Rs " + total;
+}
+
+/* GO BACK */
+function goCart(){
+    window.location.href = "cart.html";
+}
+
+/* PLACE ORDER */
+function placeOrder(){
+
+    let name = document.getElementById("name").value;
+    let address = document.getElementById("address").value;
+    let phone = document.getElementById("phone").value;
+
+    if(cart.length === 0){
+        alert("🛒 Your cart is empty!");
+        return;
+    }
+
+    if(name === "" || address === "" || phone === ""){
+        alert("Please fill all fields!");
+        return;
+    }
+
+    alert("🎉 Order Placed Successfully!");
+
+    localStorage.removeItem("cart");
+
+    window.location.href = "index.html";
+}
+
+/* RUN */
+renderCart();
+
+</script>
+
+</body>
+</html>
